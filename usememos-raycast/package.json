@@ -2,8 +2,8 @@
   "name": "usememos",
   "title": "Usememos",
   "description": "Manage your memos with AI-powered search and organization",
-  "icon": "extension-icon.png",
-  "author": "pushpavel",
+  "icon": "memos-icon.png",
+  "author": "Pushpavel",
   "categories": [
     "Productivity",
     "Applications"

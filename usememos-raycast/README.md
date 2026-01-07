@@ -68,10 +68,13 @@ Chat with an AI assistant that can:
 - Summarize your notes
 
 ### Quick AI
-Fast, one-off queries:
-- Type your question and press Enter
-- AI responds with context from your memos
-- Save response as memo or continue in full chat
+### Quick AI
+Fast, one-off queries with a beautiful UI:
+- **Instant Search**: Type your question directly in the search bar
+- **Streaming Responses**: Watch the AI think and respond in real-time
+- **Full Markdown**: Rich text support for code, lists, and formatted content
+- **Follow-ups**: Easily ask follow-up questions
+- **Context-Aware**: Uses your memos as context for accurate answers
 
 ### AI Conversations
 Manage your AI chat history:
