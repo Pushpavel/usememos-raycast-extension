@@ -1,0 +1,67 @@
+services:
+  # Usememos - The core note-taking app
+  memos:
+    image: neosmemo/memos:stable
+    container_name: usememos-dev
+    ports:
+      - "5230:5230"
+    volumes:
+      - ./data/memos:/var/opt/memos
+    environment:
+      - MEMOS_DRIVER=sqlite
+    networks:
+      - memos-dev-net
+    restart: always
+
+  # PostgreSQL with pgvector - Vector database for semantic search
+  postgres:
+    image: pgvector/pgvector:pg16
+    container_name: postgres-pgvector-dev
+    ports:
+      - "5432:5432"
+    environment:
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres
+      - POSTGRES_DB=memos_vectors
+    volumes:
+      - ./data/postgres:/var/lib/postgresql/data
+    networks:
+      - memos-dev-net
+    restart: always
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  # Sync Service - Node.js service to sync memos to pgvector
+  sync-service:
+    build:
+      context: ./sync-service
+      dockerfile: Dockerfile
+    container_name: sync-service-dev
+    ports:
+      - "3001:3001"
+    environment:
+      # Connect to postgres container
+      - DATABASE_URL=postgresql://postgres:postgres@postgres:5432/memos_vectors
+      # Connect to memos container
+      - USEMEMOS_URL=http://memos:5230
+      # YOU MUST REPACE THIS AFTER STARTING MEMOS AND GENERATING A TOKEN
+      - USEMEMOS_TOKEN=${USEMEMOS_TOKEN:-replace_with_your_token}
+      # OpenAI API Config (add to .env file)
+      - OPENAI_API_URL=${OPENAI_API_URL:-https://api.openai.com/v1}
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - SYNC_ON_STARTUP=true
+    depends_on:
+      postgres:
+        condition: service_healthy
+      memos:
+        condition: service_started
+    networks:
+      - memos-dev-net
+    restart: on-failure
+
+networks:
+  memos-dev-net:
+    driver: bridge

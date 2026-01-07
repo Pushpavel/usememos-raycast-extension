@@ -1,0 +1,84 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: usememos-sync-service
+  labels:
+    app: usememos-sync-service
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: usememos-sync-service
+  template:
+    metadata:
+      labels:
+        app: usememos-sync-service
+    spec:
+      containers:
+        - name: sync-service
+          image: usememos-sync-service:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 3001
+          env:
+            - name: PORT
+              value: "3001"
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: usememos-sync-secrets
+                  key: database-url
+            - name: USEMEMOS_URL
+              valueFrom:
+                secretKeyRef:
+                  name: usememos-sync-secrets
+                  key: usememos-url
+            - name: USEMEMOS_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: usememos-sync-secrets
+                  key: usememos-token
+            - name: OPENAI_API_URL
+              valueFrom:
+                secretKeyRef:
+                  name: usememos-sync-secrets
+                  key: openai-api-url
+            - name: OPENAI_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: usememos-sync-secrets
+                  key: openai-api-key
+            - name: SYNC_ON_STARTUP
+              value: "true"
+          resources:
+            requests:
+              memory: "128Mi"
+              cpu: "100m"
+            limits:
+              memory: "512Mi"
+              cpu: "500m"
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 3001
+            initialDelaySeconds: 10
+            periodSeconds: 30
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 3001
+            initialDelaySeconds: 5
+            periodSeconds: 10
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: usememos-sync-service
+spec:
+  selector:
+    app: usememos-sync-service
+  ports:
+    - protocol: TCP
+      port: 3001
+      targetPort: 3001
+  type: ClusterIP

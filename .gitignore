@@ -1,0 +1,26 @@
+# Systems
+.DS_Store
+Thumbs.db
+
+# Node
+node_modules/
+dist/
+build/
+coverage/
+npm-debug.log
+yarn-error.log
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# Raycast
+.raycast/
+
+# Editor
+.vscode/
+.idea/
+
+# Data
+data/
